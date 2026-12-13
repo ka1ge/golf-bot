@@ -1,0 +1,24 @@
+name: olx-bot
+on:
+  schedule:
+    - cron: "7-59/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: olx-bot
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 olx_r32_bot.py --once
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Save seen list
+        run: |
+          git config user.name "olx-bot"
+          git config user.email "olx-bot@users.noreply.github.com"
+          git add seen.json
+          git diff --cached --quiet || (git commit -m "seen" && git push)
